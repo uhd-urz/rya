@@ -7,9 +7,10 @@ import typer
 from rich_click.patch import patch_typer
 from typer.models import CommandFunctionType
 
-from ...loggers import get_logger
-from ...kernel import detected_click_feedback
 from ._names import TyperArgs
+from ...config import AppConfig
+from ...kernel import detected_click_feedback
+from ...loggers import get_logger
 
 if TyperArgs().rich_markup_mode == "rich-click":
     with warnings.catch_warnings(action="ignore", category=RuntimeWarning):
@@ -64,7 +65,11 @@ class Typer(typer.Typer):
         return cls._cli_help_result_callbacks
 
     def command(
-        self, *args, skip_cli_startup: bool = False, **kwargs
+            self,
+            *args,
+            skip_cli_startup: bool = False,
+            skip_config_validation: bool = False,
+            **kwargs,
     ) -> Callable[[CommandFunctionType], CommandFunctionType]:
         if skip_cli_startup is True:
             try:
@@ -80,6 +85,20 @@ class Typer(typer.Typer):
             def wrapper(*wrapper_args, **wrapper_kwargs):
                 ctx = click.get_current_context()
                 self._preload_ctx_feedback(ctx)
+                if not skip_config_validation:
+                    if AppConfig.validated.__class__.__name__.startswith("Incomplete"):
+                        AppConfig.validate()
+                    else:
+                        try:
+                            plugins_model = AppConfig.validated.plugins
+                        except AttributeError:
+                            is_plugin_model_incomplete = True
+                        else:
+                            is_plugin_model_incomplete = plugins_model.__class__.__name__.startswith(
+                                "Incomplete"
+                            )
+                        if is_plugin_model_incomplete:
+                            AppConfig.validate()
                 return func(*wrapper_args, **wrapper_kwargs)
 
             return original_decorator(wrapper)
