@@ -1,16 +1,14 @@
-
-
+from ._app_util import app
 from ..kernel import Exit
 from ..loggers import get_logger
 from ..names import AppIdentity
 from ..pre_init import AppVersionNotFound, get_app_version
 from ..styles import stdout_console
-from ._app_util import app
 
 logger = get_logger()
 
 
-@app.command(name="version", skip_cli_startup=True)
+@app.command(name="version", skip_cli_startup=True, skip_config_validation=True)
 def version() -> str:
     """
     Show version number.

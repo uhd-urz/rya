@@ -28,65 +28,65 @@ from ...styles import print_typer_error, stdout_console
 app = Typer(name="config", help="Manage configuration.", no_args_is_help=True)
 
 
-@app.command(name="show", help="Display configuration values.")
+@app.command(name="show", help="Display configuration values.", skip_config_validation=True)
 def show(
-    field_name: Annotated[
-        Optional[str],
-        typer.Argument(
-            help="Configuration field name (a.k.a. the key). "
-            "Dot notation is also supported. E.g.: [green]plugins.foo[/green]"
-        ),
-    ] = None,
-    short_view: Annotated[
-        bool,
-        typer.Option(
-            "--short",
-            "-s",
-            help="Shortcut flag to show only the configuration fild names and values.",
-        ),
-    ] = False,
-    long_view: Annotated[
-        bool,
-        typer.Option(
-            "--long",
-            "-l",
-            help="Shortcut flag to show all the available attributes of configuration fields.",
-        ),
-    ] = False,
-    show_borders: Annotated[
-        bool,
-        typer.Option(
-            "--border",
-            "-B",
-            help="Show borders around the table.",
-        ),
-    ] = False,
-    include_options: Annotated[
-        str,
-        typer.Option(
-            "--include",
-            help="Specify which information to include. Configuration field names and values "
-            "are always shown. Supported options: "
-            f"{', '.join(ConfigDisplayIncludes.model_fields.keys())}. "
-            "Multiple options are applied with an 'OR' relationship. "
-            f"Options must be separated by {ConfigDisplayOptionDefaults.separator_desc}. "
-            f"E.g., [green]--include 'key desc loc unit'[/green] will include the field "
-            f"name, description, location, and unit.",
-            show_default=False,
-        ),
-    ] = ConfigDisplayOptionDefaults.include_cli_default,
-    user_filters: Annotated[
-        str,
-        typer.Option(
-            "--filter",
-            help=f"Filter display values. Supported options: "
-            f"{', '.join(ConfigDisplayFilters.model_fields.keys())}. "
-            f"Multiple options are applied with an 'AND' relationship. "
-            f"Options must be separated by '{ConfigDisplayOptionDefaults.separator_desc}'. "
-            f"E.g., [green]--filter 'env secret'[/green] will "
-            f"filter all fields that are secrets and are loaded from environment variables.",
-        ),
-    ] = ConfigDisplayOptionDefaults.filter_cli_default,
+        field_name: Annotated[
+            Optional[str],
+            typer.Argument(
+                help="Configuration field name (a.k.a. the key). "
+                     "Dot notation is also supported. E.g.: [green]plugins.foo[/green]"
+            ),
+        ] = None,
+        short_view: Annotated[
+            bool,
+            typer.Option(
+                "--short",
+                "-s",
+                help="Shortcut flag to show only the configuration fild names and values.",
+            ),
+        ] = False,
+        long_view: Annotated[
+            bool,
+            typer.Option(
+                "--long",
+                "-l",
+                help="Shortcut flag to show all the available attributes of configuration fields.",
+            ),
+        ] = False,
+        show_borders: Annotated[
+            bool,
+            typer.Option(
+                "--border",
+                "-B",
+                help="Show borders around the table.",
+            ),
+        ] = False,
+        include_options: Annotated[
+            str,
+            typer.Option(
+                "--include",
+                help="Specify which information to include. Configuration field names and values "
+                     "are always shown. Supported options: "
+                     f"{', '.join(ConfigDisplayIncludes.model_fields.keys())}. "
+                     "Multiple options are applied with an 'OR' relationship. "
+                     f"Options must be separated by {ConfigDisplayOptionDefaults.separator_desc}. "
+                     f"E.g., [green]--include 'key desc loc unit'[/green] will include the field "
+                     f"name, description, location, and unit.",
+                show_default=False,
+            ),
+        ] = ConfigDisplayOptionDefaults.include_cli_default,
+        user_filters: Annotated[
+            str,
+            typer.Option(
+                "--filter",
+                help=f"Filter display values. Supported options: "
+                     f"{', '.join(ConfigDisplayFilters.model_fields.keys())}. "
+                     f"Multiple options are applied with an 'AND' relationship. "
+                     f"Options must be separated by '{ConfigDisplayOptionDefaults.separator_desc}'. "
+                     f"E.g., [green]--filter 'env secret'[/green] will "
+                     f"filter all fields that are secrets and are loaded from environment variables.",
+            ),
+        ] = ConfigDisplayOptionDefaults.filter_cli_default,
 ):
     def _create_columns(table_: Table, column_names_: tuple[str, ...]):
         if len(table_.columns) != len(column_names_):
@@ -173,16 +173,16 @@ def show(
             stdout_console.print(f"- {k}: {v} matched")
 
 
-@app.command(name="meta", help=f"Show {AppIdentity.app_fancy_name} meta information.")
+@app.command(name="meta", help=f"Show {AppIdentity.app_fancy_name} meta information.", skip_config_validation=True)
 def meta(
-    show_borders: Annotated[
-        bool,
-        typer.Option(
-            "--border",
-            "-B",
-            help="Show borders around the table.",
-        ),
-    ] = False,
+        show_borders: Annotated[
+            bool,
+            typer.Option(
+                "--border",
+                "-B",
+                help="Show borders around the table.",
+            ),
+        ] = False,
 ):
     table = Table(
         box=box.HEAVY_HEAD if show_borders else None,
